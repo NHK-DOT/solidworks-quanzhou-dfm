@@ -26,11 +26,11 @@ python scripts/compare_quotes.py --mass 146.32468 146.12411 --limit 20 --price 1
 
 ## 实测样例 · 78DOG 小腿上管座的三轴铣削
 
-[查看 A、C 模型、测试指令和铨洲规则核对](examples/78dog-c7b/) · [铨洲复报表](examples/78dog-c7b/quote.xlsx?raw=true)
+[查看模型和强度对照](examples/78dog-c7b/) · [下载 F 版 STEP](examples/78dog-c7b/C7b_F.step?raw=true) · [同条件复报表](examples/78dog-c7b/quote.xlsx?raw=true)
 
-![C-7b 原件和纵筋方案的单片截面对照](examples/78dog-c7b/C7b_AC.png)
+原件 A 和保留纵筋的 C 同条件报价均为 106.80 元/件。F 改用圆角六边形腔与梯形腔，取消孔柱间的窄通道。两腔可以从同一面用 Ø10 铣刀加工，单件增重 18.62%，在本例允许的 ±20% 内。F 尚未复报。
 
-以 A 原件为基准，C 保持外形和孔组，沿管轴一侧保留纵筋。指定截面的全厚边筋为 18.57 mm，单件比 A 轻约 0.20 g。建议用 A 和 C 同条件询价。管座内外曲面需加工方确认，实际工时和报价尚未取得。
+![A 与 F 的分合面、质量和加工特征](examples/78dog-c7b/C7b_AF.png)
 
 ## 直接让 AI 改图
 

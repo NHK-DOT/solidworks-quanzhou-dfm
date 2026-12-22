@@ -1,6 +1,6 @@
 """C-7b STEP pocket comparison. Run with cadquery-ocp and shapely. Units mm."""
 from pathlib import Path
-from math import pi, hypot, cos, sin
+from math import pi, ceil, cos, sin
 from OCP.STEPControl import STEPControl_Reader
 from OCP.IFSelect import IFSelect_RetDone
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
@@ -56,15 +56,33 @@ def outline(w):
         e.Next()
     return Polygon(coords).buffer(0)
 
+def pocket_floors(s):
+    # The three blind holes also end at Z32. Keep the two large cavity floors only.
+    rows=[]
+    for f in parts(s,TopAbs_FACE):
+        box=bounds(f)
+        if box[2]!=box[5] or box[2] not in (30.5,31.5,32.0):
+            continue
+        props=GProp_GProps()
+        BRepGProp.SurfaceProperties_s(f,props)
+        if props.Mass()<100:
+            continue
+        wire,=parts(f,TopAbs_WIRE)
+        w=BRepTools_WireExplorer(TopoDS.Wire_s(wire))
+        edges=0
+        while w.More():
+            edges+=1
+            w.Next()
+        poly=outline(wire)
+        assert abs(poly.area-props.Mass())<.1
+        rows.append((poly,box[2]-17.5,edges,props.Mass()))
+    return sorted(rows,key=lambda row:row[0].centroid.y)
+
 def inspect(s):
-    pockets=[]
+    pockets=[row[0] for row in pocket_floors(s)]
     surfaces=[]
     for f in parts(s,TopAbs_FACE):
         box=bounds(f)
-        if box[2]==box[5] and box[2] in (30.5,31.5):
-            wires=list(parts(f,TopAbs_WIRE))
-            assert len(wires)==1
-            pockets.append(outline(wires[0]))
         c=BRepAdaptor_Surface(TopoDS.Face_s(f))
         if c.GetType()==GeomAbs_Cylinder:
             cy=c.Cylinder()
@@ -102,39 +120,39 @@ def section(s,y):
     moments=[g.MomentOfInertia(gp_Ax1(c,axis)) for axis in (gp_Dir(0,0,1),gp_Dir(1,0,0))]
     return g.Mass(),*moments
 
-def depths(s):
-    # Sort motor before neck, in the same order as inspect().
-    result=[]
-    for f in parts(s,TopAbs_FACE):
-        box=bounds(f)
-        if box[2]==box[5] and box[2] in (30.5,31.5):
-            result.append((box[1],box[2]-17.5))
-    return [d for _,d in sorted(result)]
-
 def main():
-    cases={'A':([13],[6]),'C':([13,14],[6,10])}
+    cases={'A':([13],[6]),'C':([13,14],[6,10]),'F':([14.5,14.5],[10,10])}
     original=read('C7b_A.step')
-    old,features,va=inspect(original)
-    blank=va+13*old[0].area
+    _,features,va=inspect(original)
+    blank=va+13*pocket_floors(original)[0][3]
     for label,(depth,tools) in cases.items():
         s=read('C7b_'+label+'.step')
         group,edited,v=inspect(s)
         assert bounds(s)==bounds(original) and features==edited
-        assert depths(s)==depth and len(group)==len(tools)
-        assert abs(v+sum(p.area*h for p,h in zip(group,depth))-blank)<.35
+        floors=pocket_floors(s)
+        assert [row[1] for row in floors]==depth and len(group)==len(tools)
+        removal=sum(h*area for _,h,_,area in floors)
+        assert abs(v+removal-blank)<.05
+        print(label,'floor edges',sum(row[2] for row in floors),'removal mm^3',round(removal,2))
+        if label=='F':
+            assert .8<=v/va<=1.2
+            blind_centres=[Point(15.8*cos(i*pi/6),15.8*sin(i*pi/6)) for i in (1,5,9)]
+            margin=min(p.distance(q) for p in group for q in blind_centres)-2.7
+            print('blind hole to pocket planar gap mm',round(margin,3))
+            assert margin>1.24
         lands=[min(p.distance(Point(16.5*cos(i*pi/3),16.5*sin(i*pi/3))) for p in group)-2.025 for i in range(6)]
         assert min(lands)>2.999
         print(label,'mass g',round(v*.00281,3),'min land mm',round(min(lands),3))
         if len(group)>1:
             print('web mm',round(group[0].distance(group[1]),3))
-        for y in (-17,14.289,23.25,25,30,35):
+        for y in (-17,14.289,23.25,25,30,35,41,43):
             print('y, area, Iz, Ix',y,*(round(value,2) for value in section(s,y)))
         for cutters in ([tools] if label=='A' else [[6,6],tools]):
             paths=[offset_paths(p,d,.4) for p,d in zip(group,cutters)]
             missing=sum(x[2] for x in paths)
             assert missing<.05
             print('tools',cutters,'one layer mm',round(sum(x[1] for x in paths),2),
-                  '1 mm layers total mm',round(sum(x[1]*h for x,h in zip(paths,depth)),2),
+                  'max 1 mm stepdown total mm',round(sum(x[1]*ceil(h) for x,h in zip(paths,depth)),2),
                   'uncovered mm^2',round(missing,4))
 
 if __name__=='__main__':
