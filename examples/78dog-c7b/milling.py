@@ -112,7 +112,7 @@ def depths(s):
     return [d for _,d in sorted(result)]
 
 def main():
-    cases={'A':([13],[6]),'B':([13,13],[6,12]),'C':([13,14],[6,10])}
+    cases={'A':([13],[6]),'C':([13,14],[6,10])}
     original=read('C7b_A.step')
     old,features,va=inspect(original)
     blank=va+13*old[0].area
