@@ -1,0 +1,4 @@
+# Preserve the exact bytes of the distributed files, including line endings.
+* -text
+*.pdf binary
+*.zip binary

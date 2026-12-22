@@ -1,0 +1,365 @@
+% !TeX program = xelatex
+% UTF-8.  Run twice: xelatex manual.tex
+% Drawings are original TikZ sketches. No external pictures or network needed.
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=17mm,right=17mm,top=13mm,bottom=13mm]{geometry}
+\usepackage{fontspec,xeCJK,xcolor,tikz,array,tabularx}
+\usetikzlibrary{arrows.meta,patterns}
+\usepackage[unicode,hidelinks,bookmarksnumbered=false]{hyperref}
+\hypersetup{pdftitle={铨洲智造｜SOLIDWORKS 加工设计速查},pdfauthor={设计工作手册 · 据铨洲智造第一版 12.18 整理},pdfsubject={CNC 智能制造打样、碳纤维板与不锈钢外圆设计}}
+\IfFontExistsTF{Calibri}{\setmainfont{Calibri}}{\setmainfont{TeX Gyre Heros}}
+\IfFileExists{C:/Windows/Fonts/HarmonyOS_Sans_SC_Regular.ttf}{
+\setCJKmainfont[Path=C:/Windows/Fonts/,BoldFont=HarmonyOS_Sans_SC_Bold.ttf]{HarmonyOS_Sans_SC_Regular.ttf}
+}{\IfFontExistsTF{Microsoft YaHei}{\setCJKmainfont{Microsoft YaHei}}{\setCJKmainfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}}}
+\definecolor{ink}{HTML}{152D40}
+\definecolor{teal}{HTML}{006B69}
+\definecolor{rust}{HTML}{A54221}
+\definecolor{mid}{HTML}{466070}
+\definecolor{thin}{HTML}{B9CCD0}
+\definecolor{paper}{HTML}{EDF5F4}
+\definecolor{metal}{HTML}{DAE5EB}
+\definecolor{amber}{HTML}{FFF2E8}
+\definecolor{steel}{HTML}{819EAD}
+\setlength\parindent{0pt}
+\setlength\parskip{0pt}
+\pagestyle{empty}
+\emergencystretch=1em
+\newcommand{\sz}[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand{\ff}{\sz{10.5}{16.6}}
+\newcommand{\sm}{\sz{9.2}{14.4}}
+\newcommand{\mi}{\sz{8.5}{12.4}}
+\newcommand{\B}[1]{{\bfseries #1}}
+\newcommand{\T}[1]{{\color{teal}\bfseries #1}}
+\newcommand{\W}[1]{{\color{rust}\bfseries #1}}
+\newcommand{\linegrey}{\par\nointerlineskip{\color{thin}\hrule height 0.45pt}\par}
+\newcommand{\unit}[1]{\mbox{#1}}
+\newcommand{\gap}{\par\vskip 3mm plus 1fill\relax}
+\newcommand{\sechead}[2]{\par{\sz{13.5}{18}\bfseries\color{ink}#1\hfill{\normalfont\mi\color{mid}#2}\par}\vskip2.1mm}
+\newcommand{\readto}[2]{\hyperlink{pg#1}{\T{#2}}}
+\newcommand{\beginpg}[4]{%
+\clearpage\noindent\vbox to 268mm\bgroup\hsize=176mm\linewidth=176mm\color{ink}\ff
+\pdfbookmark[1]{#1　#2}{section#1}%
+{\mi\color{mid}\hypertarget{pg#1}{\textbf{SOLIDWORKS}}\hspace{2mm}/\hspace{2mm}铨洲智造\quad 加工设计速查\hfill\hyperlink{pg01}{\color{teal}返回索引}\quad\textbf{#1}\enspace/\enspace08\par}
+\vskip2.4mm{\color{ink}\hrule height 1pt}\vskip5.5mm
+{\sz{23}{28}\bfseries #2\par}\vskip2mm
+{\ff\color{mid}#3\par}\def\srcpages{#4}\vskip4.2mm}
+\newcommand{\finishpg}{\par\vskip4mm\linegrey\vskip2mm
+{\mi\color{mid}《铨洲智造设计建议》第一版\quad 2026.12.18\hfill 原件第 \srcpages\ 页\qquad 尺寸单位 mm\par}\egroup\par}
+\newcommand{\row}[3]{\par\nointerlineskip\vskip2.05mm
+\parbox[t]{32mm}{\ff\bfseries#1\strut}\hfill
+\parbox[t]{55mm}{\ff#2\strut}\hfill
+\parbox[t]{81mm}{\ff#3\strut}\par\vskip1.9mm\linegrey}
+\newcommand{\heads}[3]{\par\noindent
+\parbox[t]{32mm}{\sm\color{mid}#1}\hfill
+\parbox[t]{55mm}{\sm\color{mid}#2}\hfill
+\parbox[t]{81mm}{\sm\color{mid}#3}\par\vskip1.35mm{\color{steel}\hrule height .7pt}}
+\newcommand{\strip}[3][paper]{\par\begingroup\setlength\fboxsep{3.3mm}%
+\colorbox{#1}{\parbox{\dimexpr\linewidth-6.6mm}{\sm\color{ink}\textbf{#2}\quad #3}}\par\endgroup}
+\newcommand{\hint}[1]{\par{\sm\color{mid}#1\par}}
+\newcommand{\para}[2]{\par{\ff\textbf{#1}\quad #2\par}}
+\newcommand{\nav}[3]{\par\vskip2.3mm
+\hyperlink{pg#1}{\makebox[12mm][l]{\T{#1}}\makebox[53mm][l]{\B{#2}}{\sm\color{mid}#3}\hfill{\color{teal}$\rightarrow$}}\par\vskip2.3mm\linegrey}
+
+\newcommand{\ch}[1]{\par\vskip1.45mm\noindent\raisebox{.1mm}{\tikz\draw[mid,line width=.65pt](0,0)rectangle(0.28,0.28);}\hspace{2.6mm}\parbox[t]{168mm}{\ff#1\strut}\par\vskip1.45mm\linegrey}
+\tikzset{part/.style={draw=ink,fill=metal,line width=.72pt,line join=round},axis/.style={mid,dash pattern=on 4mm off 1mm on .65mm off 1mm,line width=.4pt},
+dim/.style={teal,line width=.55pt,<->,>=Latex},ld/.style={teal,->,>=Latex,line width=.6pt},detail/.style={teal,line width=1.2pt},bad/.style={rust,line width=1.2pt}}
+\newenvironment{diagram}[1]{\par\noindent\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\sm,inner sep=1pt,text=ink}]
+\path[use as bounding box] (0,0)rectangle(175,#1);}{\end{tikzpicture}\par}
+\begin{document}
+\beginpg{01}{铨洲智造加工设计速查}{SOLIDWORKS 设计与审图用\quad / \quad CNC 智能制造打样\quad / \quad 12.18 版整理}{1、8、14、15}
+\begin{diagram}{35}
+\fill[paper](0,0)rectangle(175,35);
+\foreach \x/\n/\t/\s in {5/Ø1.2/普通圆孔/最小孔径,49/1.25/内槽与刻字/最小槽宽或间隙,93/5D/内螺纹/有效牙长上限,137/7M/单个文件/STEP 或 STP}{
+\node[anchor=west]at(\x,28){\color{mid}\t};
+\node[anchor=west]at(\x,17.5){\sz{23}{24}\T{\n}};
+\node[anchor=west]at(\x,6.5){\color{mid}\s};}
+\foreach \x in {44,88,132}\draw[thin](\x,5)--(\x,30);
+\end{diagram}
+\gap
+\sechead{先按材料和加工方式选入口}{以下范围分别适用}
+\heads{加工路线}{材料与外形范围}{设计时先确认}
+\row{金属铣削}{6061、7075、45 号钢\\10×10×1 至 650×440×30}{板厚 1–30。7075 和 45 号钢仅开放部分尺寸，先核对报价窗口可选规格。}
+\row{碳纤维板}{最大 300×300×5\\建议厚 1、2、3、5}{厚度公差 ±0.2，严禁拼板。装配前按实际层数核算厚度范围。}
+\row{不锈钢车件}{303、304，窗口 Ø18×50 以下\\建议最大外径不超过 17.9}{只支持外圆。总长不超过最大直径的 3 倍，并受窗口长度限制。}
+\gap
+\sechead{按特征查页}{点击下列条目跳转}
+\nav{02}{毛坯、双面与装夹}{标准板厚、反面缺口、侧孔支撑、倒角与曲面}
+\nav{03}{圆孔与螺钉座}{孔深口径差异、精孔补偿、锥形埋头、圆柱沉孔}
+\nav{04}{内螺纹与锁紧长度}{公制及 UNC 底孔、最短通孔牙深、盲孔余量}
+\nav{05}{槽、内角与清根}{刀径、槽深、腰孔排屑、内角残留与避空}
+\nav{06}{薄壁、碳板与表面}{抗振、变形、叠厚计算、拼板与氧化风险}
+\nav{07}{不锈钢车件与外螺纹}{长度限制、识别大径、退刀槽与起牙倒角}
+\nav{08}{导出前检查表}{逐项勾选、记录平台仿真结果与图纸差异}
+\gap
+\strip{使用范围}{本册按设计顺序整理厂商建议，插图为重绘示意。限制、建议及算例分开列示。平台以当前识别与加工仿真验收。关键配合和检验要求须另与加工方确认。}
+\finishpg
+
+\beginpg{02}{先定装夹面，再画双面特征}{将候选加工面朝上，检查最大外形能否落在最高面，再检查翻面后的缺口与支撑。}{1–5、10–11}
+\sechead{用侧视轮廓判断毛坯能否稳定装夹}{主加工方向沿 Z 轴}
+\begin{diagram}{43}
+\draw[thin](87.5,1)--(87.5,42);
+\draw[part](10,30)--(76,30)--(76,17)--(58,17)--(58,11)--(10,11)--cycle;
+\draw[detail](10,30)--(76,30);
+\draw[ld] (4,17)--(4,33)node[above]{Z};
+\draw[dim](58,7)--(76,7)node[midway,fill=white]{缺口};
+\draw[thin](58,11)--(58,5) (76,17)--(76,5);
+\node at (43,37){\T{最高面覆盖最大外形}};
+\node at (33,4){\color{mid}标准厚度，缺口约 27\%};
+\draw[part](98,12)--(114,12)--(114,6)--(148,6)--(148,12)--(164,12)--(164,24)--(148,24)--(148,30)--(114,30)--(114,24)--(98,24)--cycle;
+\draw[bad](114,30)--(148,30) (114,6)--(148,6);
+\draw[rust,dashed](98,24)--(98,30)--(114,30) (148,30)--(164,30)--(164,24);
+\node at(131,37){\W{双面凸台不支持}};
+\node at(131,1){\color{mid}翻面后仍不满足条件};
+\end{diagram}
+\gap
+\heads{检查处}{厂商给出的条件}{SOLIDWORKS 审查动作}
+\row{标准厚度}{可双面加工。反面缺口不超过该面外形尺寸的 30\%。}{以报价窗口的标准厚度为准。标明缺口对应方向和外形尺寸，勿擅自换算成面积比。}
+\row{非标准厚度}{反面仅留圆形沉头孔台阶。}{检查背面切除、两面台阶与大倒角。功能需要双面时优先换标准料厚。}
+\row{侧面高度}{不超过 200 可做非孔特征。超过 200 只支持圆孔。}{逐侧确认加工高度。侧孔须有平面作支撑，若支撑面为曲面或斜面，转快速报价。}
+\row{曲面与接刀}{单面曲面可加工，最小球刀 Ø4。双面曲面暂不支持。}{多面加工的侧刃可能有明显接刀痕。平台不以此作客诉依据，外观面需提前确认。}
+\gap
+\sechead{区分外锐边、底部过渡和腔内平面角}{内腔清根见第 05 页}
+\para{外锐边}{未倒角或 C0.5 以下，平台默认 C0.1–0.5 去毛刺。双面均超过 C0.5 有拒单风险。原第 2 页另举双面外形超过 C1 的情况，不能据此认定 C1 以内均可做。}
+\vskip2.5mm
+\para{外圆角和根部}{外锐边倒 R 仅支持单面。凸台底部倒 C 容易留多层台阶或被拒，底部过渡圆角要求 \T{R 大于 2}，取 R2 本身不满足。}
+\gap
+\strip[amber]{\W{装夹限制}}{不加假凸台或薄片凑外形。双面凸台可评估延伸最高面，若会干涉装配，改走其他报价工艺。不得以薄弱连接绕过识别。}
+\finishpg
+
+\beginpg{03}{圆孔深度和螺钉座怎么选}{先区分普通圆孔、精孔和螺纹孔。以下 d 指普通圆孔直径，H 指从加工入口量到孔底的深度。}{1、5–6、8}
+\sechead{普通圆孔的深径比}{最小孔径 Ø1.2}
+\begin{diagram}{31}
+\fill[paper](5,12)rectangle(95,22);
+\fill[amber](95,12)rectangle(149,22);
+\fill[metal](149,12)rectangle(171,22);
+\draw[ink,thin](5,12)--(171,12);
+\foreach \x/\n in {5/0,59/3,77/4,95/5,149/8}{\draw[ink,thin](\x,10)--(\x,12);\node at(\x,6){\n};}
+\draw[mid,dashed](59,12)--(59,22) (77,12)--(77,22);
+\node at(32,17){\T{可考虑铣孔}};
+\node at(122,17){\W{须复核}};
+\node at(160,17){超限};
+\draw[dim](77,26)--(149,26)node[midway,fill=white]{4 至 8 倍径采用钻削};
+\node at(164,6){H / d};
+\end{diagram}
+\para{5 倍径处存在两种口径}{原第 1 页写孔深小于 5 倍径，第 8 页写普通孔最深 8 倍径。新设计建议优先取 H < 5d。落在 5–8 倍径时，核实识别、钻削精度和加工仿真。}
+\vskip2.4mm
+\hint{原第 8 页称 3 倍径可铣，4–8 倍径钻削精度稍低，未明确 3 至 4 倍径之间的方法。例如 Ø4 深 24 为 6 倍径，不能只凭上限 8 倍径判定满足要求。}
+\gap
+\sechead{剖面要看锥面下是否仍有直孔段}{沿螺钉轴线剖切}
+\begin{diagram}{42}
+\foreach \x in {28,87.5,147}{\draw[axis](\x,9)--(\x,39);}
+\foreach \j in {-1,1}{
+\begin{scope}[shift={(28,0)},xscale=\j]
+\draw[part](4,13)--(23,13)--(23,33)--(19,33)--cycle;\draw[bad](4,13)--(19,33);
+\end{scope}
+\begin{scope}[shift={(87.5,0)},xscale=\j]
+\draw[part](4,13)--(23,13)--(23,33)--(16,33)--(4,21)--cycle;\draw[detail](4,13)--(4,21);
+\end{scope}
+\begin{scope}[shift={(147,0)},xscale=\j]
+\draw[part](4,13)--(23,13)--(23,33)--(14,33)--(14,22)--(4,22)--cycle;\draw[detail](4,22)--(14,22);
+\end{scope}}
+\node at(28,4){\W{锥面贯底，避免}};
+\node at(87.5,4){\T{锥形埋头，保留直孔段}};
+\node at(147,4){\T{杯头螺钉用圆柱沉孔}};
+\end{diagram}
+\para{按螺钉头型保留正确座面}{锥面一直到底可能导致仿真出错并降低锁紧承载。原第 6 页上左带额外环形特征的孔口也有漏加工风险。允许换用杯头螺钉时，圆柱沉孔可缩短工时。}
+\gap
+\heads{项目}{原文提示}{建模与验收}
+\row{平底盲孔}{螺旋铣可能留下高度小于 0.1 的中心凸点，仿真未必显示。}{孔底承担定位时检查顶碰。需加深时重算孔底壁厚。攻牙余量见第 04 页。}
+\row{精孔与销孔}{原文称精度 0–0.02，建议建模放大 0.02–0.03。}{目标 Ø3 时，建议模型 Ø3.02–3.03。须先核实配合与公差方向，保留设计原值。}
+\gap
+\strip[amber]{\W{暂不支持}}{孔内倒角、圆弧孔底、孔内环槽和 T 槽可能被拒或漏加工。孔口标准螺钉座与孔内台阶倒角应分开判断。}
+\finishpg
+
+\beginpg{04}{内螺纹底孔与有效牙长}{在 SOLIDWORKS 的异型孔向导中选直螺纹孔和 GB 规格，导出后量底孔，在报价页面勾选牙型。}{1、8}
+\sechead{公制内螺纹速查}{D 为公称直径，后两列按原文倍率计算}
+\newcommand{\threadrow}[4]{\par\vskip2.1mm
+\makebox[31mm][l]{#1}\makebox[42mm][c]{#2}\makebox[51mm][c]{#3}\makebox[51mm][c]{#4}\par\vskip1.9mm\linegrey}
+{\sm\color{mid}\threadrow{规格}{模型底孔 Ø}{通孔最小牙深}{有效牙长上限}}
+\threadrow{M2}{\T{1.6}}{1.6}{10}
+\threadrow{M2.5}{\T{2.05}}{2.0}{12.5}
+\threadrow{M3}{\T{2.5}}{1.8}{15}
+\threadrow{M4}{\T{3.3}}{2.4}{20}
+\threadrow{M5}{\T{4.2}}{3.0}{25}
+\threadrow{M6}{\T{5}}{3.6}{30}
+\threadrow{M8}{\T{6.8}}{4.8}{40}
+\threadrow{M10}{\T{8.5}}{6.0}{50}
+\threadrow{M12}{\T{10.2}}{7.2}{60}
+\vskip2mm
+\hint{\B{UNC 底孔}\quad 1/4-20 用 Ø5.105，3/8-16 用 Ø7.937。表外牙型、细牙及特殊螺距另查识别结果。}
+\gap
+\sechead{盲孔剖面要分开标出三个长度}{以 M3 为例，图形不按比例}
+\begin{diagram}{49}
+\draw[part](4,4)--(4,40)--(29,40)--(29,12)--(47,12)--(47,40)--(73,40)--(73,4)--cycle;
+\draw[axis](38,1)--(38,47);
+\draw[teal](26.5,40)--(26.5,19)--(29,19) (49.5,40)--(49.5,19)--(47,19);
+\draw[teal,thin](29,40)--(13,40) (29,12)--(13,12) (47,19)--(63,19) (47,40)--(63,40);
+\draw[dim](15,12)--(15,40)node[midway,rotate=90,fill=metal]{孔深 7.5};
+\draw[dim](61,19)--(61,40)node[midway,rotate=90,fill=metal]{牙深 5–6};
+\draw[dim](47,12)--(47,4);
+
+\draw[ld](71,8)--(48,8);
+\node[fill=metal] at (62,8){底壁};
+\draw[dim](29,45)--(47,45)node[midway,fill=white]{Ø2.5};
+\draw[thin](29,40)--(29,47) (47,40)--(47,47);
+\node[anchor=west,text width=92mm,align=left] at (82,38){\B{模型孔深 7.5}\quad 丝锥不能触底。盲孔攻牙深度约有 1D 的偏差，不能直接按孔深选螺钉。};
+\node[anchor=west,text width=92mm,align=left] at (82,23){\B{有效牙深 5–6}\quad 扣除不完整牙与底部余量后，按实际能承载的完整牙段计算。};
+\node[anchor=west,text width=92mm,align=left] at (82,8){\T{建议拧入 4–5}\quad 一般建议锁紧长 1D–2D，且不超过实际可用牙深。};
+\end{diagram}
+\gap
+\para{判断上下限}{公制通孔 M3 及以上至少 0.6D，小于 M3 至少 0.8D。有效牙长最多 5D。普通圆孔的 8 倍径上限不能代替此处的螺纹限制。}
+\gap
+\strip{防止破壁}{攻牙后的侧壁余量小于 1 有破壁风险。盲孔底壁建议不薄于孔径的一半，小孔不薄于 1。预审可取两者较大值，并说明采用的孔径。}
+\finishpg
+
+\beginpg{05}{内槽、刀具半径和清根避空}{查内槽用实际刀径，查腰孔用最窄宽度，查腔内直角用加工深度估算残留圆角。}{1、5、8–10}
+\sechead{三种特征，三种不同的量法}{从刀具进入方向检查最窄处}
+\heads{特征}{尺寸依据}{判断方法}
+\row{内腔与内槽}{首页内腔宽至少 1.2。内槽宽和刻字间隙至少 1.25。}{窄槽按详细条款取 1.25。轮廓内凹导致刀具无法通过时，加宽入口后重新检查刀路。}
+\row{铣削直槽}{最小刀径 Ø1。槽深不超过实际刀具直径的 5 倍。}{槽宽 2.5，选择 Ø2 铣刀，允许槽深至 10。用槽宽算出的 12.5 会高估加工能力。}
+\row{腰孔}{建议深度不超过宽度的 3 倍，过深难排屑、易断刀。}{长宽比大于 2 时可酌情加深。原文没有给出新的深度上限，需核对仿真。}
+\gap
+\sechead{直角配合处要给刀具留空间}{虚线为配合件方角，避空轮廓仅示让位}
+\begin{diagram}{52}
+\foreach \x in {0,60,120}{
+\begin{scope}[shift={(\x,0)}]
+\fill[metal](4,10)rectangle(51,46);
+\ifnum\x=0
+\draw[fill=white,draw=ink,line width=.7pt](4,10)--(4,36)--(41,36)--(41,10);
+\draw[bad](34,36)--(41,36)--(41,29);
+\node at (27.5,4){\W{模型画成尖角}};
+\fi
+\ifnum\x=60
+\draw[fill=white,draw=ink,line width=.7pt](4,10)--(4,36)--(31,36)arc[start angle=90,end angle=0,radius=10]--(41,10);
+\draw[bad](31,36)arc[start angle=90,end angle=0,radius=10];
+\draw[rust,dashed](8,35.5)--(40.5,35.5)--(40.5,13);
+\draw[teal,dashed](31,26)circle[radius=10];
+\draw[ld](31,26)--(38.07,33.07);
+\node[anchor=east]at(29,24){R2};
+\node at (27.5,4){\W{圆刀留下残角}};
+\fi
+\ifnum\x=120
+\draw[fill=white,draw=ink,line width=.7pt](4,10)--(4,36)--(26.66,36)arc[start angle=150,end angle=-60,radius=10.5]--(41,10);
+\draw[detail](26.66,36)arc[start angle=150,end angle=-60,radius=10.5];
+\draw[rust,dashed](8,35.5)--(40.5,35.5)--(40.5,13);
+\draw[ld](16,24)--(24,24)--(31,39.9);
+\node at(14,21){R2.1};
+\node at (27.5,4){\T{避空让出方角}};
+\fi
+\end{scope}}
+\end{diagram}
+\para{不需要清根}{原文按腔深除以 5 估计内角残留。深 10 约 R2，深 20 约 R4，实际刀具可能留下更小的 R。按配合要求显式建模，功能允许时加大 R 可缩短加工时间。}
+\vskip2.4mm
+\para{需要方角贴合}{在草图中预留避空，原文建议用约三分之一圆弧，不宜恰好做成半圆。避空半径须\T{大于刀具半径}。深 10 用 Ø4 刀时，Ø4 避空不足，原例取 Ø4.2。}
+\gap
+\sechead{用装配剖面复核清根}{设计检查}
+\para{检查路径}{在装配体中显示相邻方形件，按最不利位置查看方角是否碰到残留圆角。避空的圆心位置也会影响让位。只放大直径，未必能让配合面贴合。}
+\gap
+\strip{避空尺寸示例}{Ø1.2 / R0.6 \quad Ø1.7 / R0.85 \quad Ø2.2 / R1.1 \quad Ø3.2 / R1.6 \quad Ø4.2 / R2.1\\先按实际刀具选值，再检查避空后到邻孔、边界和受力薄壁的剩余材料。}
+\finishpg
+
+\beginpg{06}{薄壁刚度、碳板厚度和表面处理}{先识别整片薄板、局部薄壁和悬空细筋，再评估装夹变形与装配厚度。}{5、7、11、14}
+\sechead{长而薄的结构容易振刀}{左图为俯视，右图为剖面}
+\begin{diagram}{40}
+\foreach \x in {2,61}{
+\draw[part](\x,11)rectangle({\x+52},37);
+\foreach \y in {14,19,24,29}{\draw[fill=white,draw=ink,thin]({\x+3},\y)rectangle({\x+49},{\y+4});}}
+\draw[bad](5,23.5)--(51,23.5);
+\foreach \x in {80,94}{\draw[fill=paper,draw=teal,line width=.7pt](\x,13)rectangle({\x+2.5},34);}
+\node at(28,4){\W{悬空细筋易振动}};
+\node at(87,4){\T{增加横向加强筋}};
+\draw[part](123,12)--(123,34)--(129,34)--(129,17)--(140,17)--(140,34)--(145,34)--(145,17)--(156,17)--(156,34)--(162,34)--(162,12)--cycle;
+\draw[teal,fill=paper](123,12)rectangle(162,17);
+\draw[thin](162,12)--(173,12)(162,17)--(173,17);
+\draw[dim](170,12)--(170,17);
+\node at(146,4){\T{留连续底面，厚度至少 0.5}};
+\end{diagram}
+\para{金属薄板}{工艺不含去应力时效。过多去料可能引起翘曲、尺寸漂移，薄壁易留下振刀纹和过切。尽量减少大面积厚层切除。在不影响功能时，留底或缩小加强筋间距。}
+\vskip2.4mm
+\strip[amber]{\W{薄板大件限制}}{原文规定“10 mm 以下”的薄板大件不能选非标准厚度，厚度小于 4 时不允许大范围切除平面。未给出大件的长宽阈值，临界尺寸需在报价时确认。}
+\gap
+\sechead{碳板按来料厚度校核装配}{最大 300×300×5，严禁拼板}
+\para{选料}{优先用 1、2、3、5 的标准碳板。板面通常不飞面，非标减薄容易出现变形和崩边。厚度公差为 ±0.2。以下按单片名义厚度 3 演示最坏叠加。}
+\vskip3.5mm
+\heads{算例}{厚度范围}{检查对象}
+\row{单片 3}{2.8–3.2}{板槽宽度、定位台阶与压紧面。}
+\row{两片叠装}{5.6–6.4}{夹板间距、螺钉夹持长度与螺母露扣。}
+\hint{两片示例只计算板厚。实际尺寸链还要加隔套、垫片、座面与其他配合尺寸。}
+\gap
+\sechead{拼板与后处理}{送样前写清工艺}
+\para{拼板}{原则上不支持。带侧孔、异形、连接筋薄弱、细高件底部相连及碳板均禁止拼板。侧孔件即使被系统识别，也可能在生产时跳过侧孔工序。}
+\vskip2.5mm
+\para{表面}{7075 裸件在运输期间可能自然氧化，45 号钢易生锈。建议选后处理。颜色、膜厚、遮蔽与配合面要求按图纸确认，不能从材料牌号直接推定。}
+\finishpg
+
+\beginpg{07}{不锈钢外圆与外螺纹}{平台的“车铣智能制造打样”入口在本版仅支持 303、304 不锈钢外圆加工。}{15}
+\sechead{先看外径，再算允许总长}{外圆精度按 ±0.03 核对}
+\heads{检查项}{窗口或建议值}{判断方法}
+\row{直径 D}{窗口 Ø18 以下，棒料 Ø17.9–18。}{建议零件最大外径不超过 17.9。取最大台阶直径作为 D。}
+\row{总长 L}{窗口 50 以下，且 L 不超过 3D。}{两项同时满足。Ø10 的零件总长最多 30。Ø17 时还要受窗口 50 限制。}
+\row{精度与特征}{外圆 ±0.03。原文称一般可控制在 ±0.01。}{不能将 ±0.01 作为保证值。端面加工、孔与车铣复合暂不支持。}
+\gap
+\sechead{外螺纹按平台识别大径建模}{与第 04 页的内螺纹底孔分开使用}
+
+\begin{diagram}{25}
+\fill[paper](0,1)rectangle(175,12.5);
+\node[anchor=west] at (2,19){\B{螺纹}};
+\node[anchor=west] at (2,6.8){\T{大径 Ø}};
+\foreach \i/\spec/\v in {0/M2/1.9,1/M2.5/2.4,2/M3/2.9,3/M4/3.9,4/M5/4.9,5/M6/5.9,6/M8/7.9,7/M10/9.9,8/M12/11.8}{
+\node at ({28+17.15*\i},19){\B{\spec}};
+\node at ({28+17.15*\i},6.8){\T{\v}};}
+\end{diagram}
+\hint{M5 内螺纹画 Ø4.2 底孔，车件 M5 外螺纹画 Ø4.9 外圆。上传后逐段选择牙型并查看加工仿真。}
+\gap
+\sechead{轴肩处留退刀槽，牙端画倒角}{P 为实际螺距}
+\begin{diagram}{54}
+\draw[part](10,7)--(10,47)--(46,47)--(46,36)--(58,36)--(62,40)--(130,40)--(134,36)--(134,18)--(130,14)--(62,14)--(58,18)--(46,18)--(46,7)--cycle;
+\draw[axis](3,27)--(142,27);
+\draw[teal,thin](62,36)--(130,36) (62,18)--(130,18);
+\draw[detail](46,36)--(58,36)--(62,40) (130,40)--(134,36) (46,18)--(58,18)--(62,14) (130,14)--(134,18);
+\draw[ld](71,50)--(62,50)--(52,36);
+\node[anchor=west] at(71,50){退刀槽深至少为 P};
+\draw[ld](145,49)--(140,49)--(132,38);
+\node[anchor=west] at(145,49){C 值至少为 P};
+\draw[thin](130,40)--(157,40) (130,14)--(157,14);
+\draw[dim](153,14)--(153,40)node[midway,rotate=90,fill=white]{识别大径};
+\node at (27,35){轴肩};
+\node at (96,32){\B{外螺纹段}};
+\node at (87,5){\color{mid}示意图，螺距与槽宽按所选牙型复核};
+\end{diagram}
+\gap
+\strip{算例}{若选定 M6、螺距 1，按表建 Ø5.9 外圆。退刀槽深和 C 值均至少取 1。槽深仅 0.8 时仍需调整，避免螺纹配合件拧不到位。另核对槽底强度与相邻台阶。}
+\finishpg
+
+\beginpg{08}{STEP 导出与发厂前检查表}{每种零件、每个制造配置各用一张。在方框内勾选，未涉及的项目划去。}{1–11、14–15}
+\begin{diagram}{23}
+\fill[paper](0,0)rectangle(175,23);
+\foreach \x/\y/\lab in {4/16/零件号,91/16/版本或配置,4/6/材料,91/6/检查人及日期}{
+\node[anchor=west]at(\x,\y){\lab};
+\draw[steel](\x+26,\y-2.2)--(\x+79,\y-2.2);}
+\end{diagram}
+\gap
+\sechead{01 \quad 模型和装配}{建模前后各核对一次}
+\ch{工艺路线、材料、毛坯厚度与最大外形已对照当前报价窗口，未混用三种加工范围。}
+\ch{确认加工方向、支撑平面、翻面缺口与刀具入口。侧孔件和碳板未拼板。}
+\ch{剖面量过底孔、通孔、沉孔座面、可用牙深和余壁。螺钉头型与座面一致。}
+\ch{内角避空、槽宽、深度、根部圆角和最薄截面已复查。清根后未削弱相邻孔壁。}
+\ch{关键配合按极限尺寸检查。碳板叠厚、螺钉夹持长度、表面处理与装配间隙相容。}
+\gap
+\sechead{02 \quad 工程图和 STEP}{建议在副本中重开导出文件}
+\ch{图纸与模型的孔位、孔数、单位、材料、版本一致。补偿模型另存并记录改动。}
+\ch{铣件一般精度按原文 GB/T 1804-2000 M 级核对。关键尺寸、配合及几何公差另行确认。}
+\ch{单个 STEP 或 STP 文件不大于 7M。重新打开，核对实体数量、包围尺寸与关键孔槽。}
+\gap
+\sechead{03 \quad 平台识别与加工仿真}{下单前核查}
+\ch{逐一勾选内外螺纹规格，确认数量、方向、起止位置。平台遗漏或误认的特征已标记。}
+\ch{对照模型检查侧孔、背面、深槽、沉孔与边角是否漏切。保留仿真结果及确认日期。}
+\ch{图纸要求与平台结果有差异时，已明确修改模型、转快速报价或请加工方确认。}
+\gap
+\sechead{需确认的尺寸与处理意见}{记录特征位置、原值、修改值和依据}
+\vskip4.4mm\linegrey\vskip8.4mm\linegrey
+\gap
+\hint{原件第 12–14 页为复杂零件案例，供对比结构。原文配套视频见
+\href{https://www.bilibili.com/video/BV1wJ4m1L7fh/}{\T{《怎么设计适合 CNC 加工的零件》}}。}
+\finishpg
+\end{document}

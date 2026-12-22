@@ -1,0 +1,4 @@
+interface:
+  display_name: "铨洲智造 · SOLIDWORKS 加工审查"
+  short_description: "按铨洲打样规则检查孔槽、螺纹、板厚与刀具可达性，给出改法和原文页码"
+  default_prompt: "使用 $solidworks-quanzhou-dfm 审查这个零件的铨洲打样可行性，列出位置、尺寸依据、修改建议和需看仿真的项目。"
