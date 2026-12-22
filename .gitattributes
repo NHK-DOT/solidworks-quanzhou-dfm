@@ -2,3 +2,6 @@
 * -text
 *.pdf binary
 *.zip binary
+*.step binary
+*.SLDPRT binary
+*.xlsx binary
