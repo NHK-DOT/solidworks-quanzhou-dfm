@@ -9,6 +9,9 @@ from OCP.Bnd import Bnd_Box
 from OCP.BRepCheck import BRepCheck_Analyzer
 from OCP.GProp import GProp_GProps
 from OCP.BRepGProp import BRepGProp
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
+from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+from OCP.gp import gp_Pln, gp_Pnt, gp_Dir, gp_Ax1
 from OCP.TopAbs import TopAbs_FACE, TopAbs_SOLID, TopAbs_WIRE, TopAbs_REVERSED
 from OCP.BRepTools import BRepTools_WireExplorer
 from OCP.GeomAbs import GeomAbs_Cylinder
@@ -58,7 +61,7 @@ def inspect(s):
     surfaces=[]
     for f in parts(s,TopAbs_FACE):
         box=bounds(f)
-        if box[2]==box[5]==30.5:
+        if box[2]==box[5] and box[2] in (30.5,31.5):
             wires=list(parts(f,TopAbs_WIRE))
             assert len(wires)==1
             pockets.append(outline(wires[0]))
@@ -88,23 +91,51 @@ def offset_paths(p,d,step=.4):
     swept=unary_union([line.buffer(d/2,quad_segs=80) for line in loops])
     return loops,sum(line.length for line in loops),p.difference(swept).area
 
+def section(s,y):
+    plane=gp_Pln(gp_Pnt(X,Y+y,17.5),gp_Dir(0,1,0))
+    face=BRepBuilderAPI_MakeFace(plane,-100.,100.,-100.,100.).Face()
+    op=BRepAlgoAPI_Common(s,face)
+    assert op.IsDone()
+    g=GProp_GProps()
+    BRepGProp.SurfaceProperties_s(op.Shape(),g)
+    c=g.CentreOfMass()
+    moments=[g.MomentOfInertia(gp_Ax1(c,axis)) for axis in (gp_Dir(0,0,1),gp_Dir(1,0,0))]
+    return g.Mass(),*moments
+
+def depths(s):
+    # Sort motor before neck, in the same order as inspect().
+    result=[]
+    for f in parts(s,TopAbs_FACE):
+        box=bounds(f)
+        if box[2]==box[5] and box[2] in (30.5,31.5):
+            result.append((box[1],box[2]-17.5))
+    return [d for _,d in sorted(result)]
+
 def main():
-    a,b=[read('C7b_'+k+'.step') for k in 'AB']
-    assert bounds(a)==bounds(b)
-    old,features,va=inspect(a)
-    new,edited,vb=inspect(b)
-    assert features==edited and len(old)==1 and len(new)==2 and vb<va
-    assert abs((va-vb)-13*(sum(p.area for p in new)-old[0].area))<.35
-    for label,group in [('A',old),('B',new)]:
+    cases={'A':([13],[6]),'B':([13,13],[6,12]),'C':([13,14],[6,10])}
+    original=read('C7b_A.step')
+    old,features,va=inspect(original)
+    blank=va+13*old[0].area
+    for label,(depth,tools) in cases.items():
+        s=read('C7b_'+label+'.step')
+        group,edited,v=inspect(s)
+        assert bounds(s)==bounds(original) and features==edited
+        assert depths(s)==depth and len(group)==len(tools)
+        assert abs(v+sum(p.area*h for p,h in zip(group,depth))-blank)<.35
         lands=[min(p.distance(Point(16.5*cos(i*pi/3),16.5*sin(i*pi/3))) for p in group)-2.025 for i in range(6)]
-        print(label,'annulus mm', [round(x,3) for x in lands])
         assert min(lands)>2.999
-    print('mass g',va*.00281,vb*.00281,'web mm',new[0].distance(new[1]))
-    for step in (.35,.40,.45):
-        for name,tools in [('A',[6]),('B',[6,6]),('B',[6,12])]:
-            paths=[offset_paths(p,d,step) for p,d in zip(old if name=='A' else new,tools)]
-            print(step,name,tools,'loops',sum(len(v[0]) for v in paths),'length',round(sum(v[1] for v in paths),2),
-                  'uncovered mm^2',round(sum(v[2] for v in paths),4))
+        print(label,'mass g',round(v*.00281,3),'min land mm',round(min(lands),3))
+        if len(group)>1:
+            print('web mm',round(group[0].distance(group[1]),3))
+        for y in (-17,14.289,23.25,25,30,35):
+            print('y, area, Iz, Ix',y,*(round(value,2) for value in section(s,y)))
+        for cutters in ([tools] if label=='A' else [[6,6],tools]):
+            paths=[offset_paths(p,d,.4) for p,d in zip(group,cutters)]
+            missing=sum(x[2] for x in paths)
+            assert missing<.05
+            print('tools',cutters,'one layer mm',round(sum(x[1] for x in paths),2),
+                  '1 mm layers total mm',round(sum(x[1]*h for x,h in zip(paths,depth)),2),
+                  'uncovered mm^2',round(missing,4))
 
 if __name__=='__main__':
     main()
