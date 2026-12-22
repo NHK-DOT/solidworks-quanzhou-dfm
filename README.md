@@ -4,6 +4,38 @@
 
 按铨洲智造 2026 年 12 月 18 日第一版整理，覆盖金属铣件、碳纤维板和 303/304 不锈钢外圆。手册首页按特征跳转，末页是可打印的送样检查表。
 
+## 直接让 AI 改图
+
+在 Windows 上打开要修改的 SOLIDWORKS 零件，让 Codex 连接本机 SOLIDWORKS。可以通过 COM 自动化或支持编辑的 SOLIDWORKS MCP 操作模型。这个技能提供铨洲的加工规则，实际改图需要可用的 CAD 编辑工具。
+
+**改模型并同步工程图** · 复制这段到 Codex
+
+```text
+使用 $solidworks-quanzhou-dfm，按铨洲智造加工规范直接修改当前 SOLIDWORKS 零件。
+先另存副本，保留原件。保持外形包络、安装孔位、配合面和关键公差不变。
+检查内角避空、槽宽、孔深和螺纹底孔，直接修正不影响装配和强度的超限特征。
+涉及承载、配合或设计意图不明确的地方，先列出来让我确认。
+重建并复查模型。若有关联工程图，复制后重定向到新零件，核对尺寸和引线。
+交付修改后的零件、STEP 和修改前后尺寸表。有关联工程图时一并导出 PDF。
+```
+
+**只审图，保留当前模型** · 截图中的用法
+
+<img src="docs/codex-review.jpg" width="540" alt="在 Codex 中选择铨洲智造加工审查技能，检查当前 SOLIDWORKS 零件并给出修改尺寸">
+
+```text
+使用 $solidworks-quanzhou-dfm 检查当前 SOLIDWORKS 零件，按照铨洲智造加工规范审查，
+指出不合规特征并给出修改尺寸。列出对应原文页码，不改动文件。
+```
+
+## 安装技能
+
+1. 下载并解压 [技能包](dist/solidworks-quanzhou-dfm.zip?raw=true)，将其中的 `solidworks-quanzhou-dfm` 文件夹放进 `~/.codex/skills/`。
+2. 在 Codex 新会话中输入 `$solidworks-quanzhou-dfm`，或选择“铨洲智造 · SOLIDWORKS 加工审查”。
+3. 打开零件后，复制上面的改图或审图指令。只有截图时，可以先让 AI 标出疑点，尺寸需以模型或图纸标注为准。
+
+[技能说明](SKILL.md) · [分类规则与页码](references/limits.md) · [尺寸检查脚本](scripts/check.py)
+
 ## 查阅手册
 
 | 速查页 | 用途 |
@@ -14,14 +46,6 @@
 | 7–8 | 外螺纹、退刀槽和 STEP 导出检查 |
 
 原件第 1 页写孔深小于 5 倍径，第 8 页给出普通孔最大 8 倍径。对 5 至 8 倍径的孔，核实平台识别和钻削精度。最终以当前加工仿真和约定的验收要求为准。
-
-## 使用 Codex 技能
-
-解压技能包，将其中的 `solidworks-quanzhou-dfm` 文件夹放进 `~/.codex/skills/`。在新会话中输入以下请求。
-
-> 使用 $solidworks-quanzhou-dfm 审查这个零件，列出超限特征、修改建议及铨洲原文页码。
-
-[技能说明](SKILL.md) · [分类规则与页码](references/limits.md) · [尺寸检查脚本](scripts/check.py)
 
 ## 复算已量取的尺寸
 
